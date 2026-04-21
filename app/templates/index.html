@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainable Security Alert System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero panel">
+            <div class="hero-copy">
+                <p class="eyebrow">Explainable Security AI</p>
+                <h1>See why a login alert fired, not just that it fired.</h1>
+                <p class="lede">
+                    Simulate suspicious login activity, inspect a live risk score, and review analyst-friendly
+                    reasons generated from SHAP feature contributions.
+                </p>
+            </div>
+            <div class="hero-stats">
+                <article class="stat-card">
+                    <span class="stat-label">Detection</span>
+                    <strong>Random Forest</strong>
+                    <p>Classifies normal vs suspicious login events.</p>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Transparency</span>
+                    <strong>SHAP Analysis</strong>
+                    <p>Surfaces the features that pushed the model up or down.</p>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Workflow</span>
+                    <strong>Analyst Dashboard</strong>
+                    <p>Preset scenarios, recommendations, and recent event history.</p>
+                </article>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel controls-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Event Simulator</p>
+                        <h2>Build or load a login scenario</h2>
+                    </div>
+                    <button id="reset-form" class="ghost-button" type="button">Reset Sample</button>
+                </div>
+
+                <div class="preset-strip" id="preset-strip"></div>
+
+                <form id="analysis-form" class="analysis-form">
+                    <label class="field-group" for="login_time">
+                        <span class="field-label">Login Time</span>
+                        <span class="field-value" id="login_time_value">10:00</span>
+                        <input id="login_time" name="login_time" type="range" min="0" max="23" step="1" value="10">
+                    </label>
+
+                    <label class="field-group" for="failed_attempts">
+                        <span class="field-label">Failed Attempts</span>
+                        <span class="field-value" id="failed_attempts_value">0 attempt(s)</span>
+                        <input id="failed_attempts" name="failed_attempts" type="range" min="0" max="10" step="1" value="0">
+                    </label>
+
+                    <div class="field-grid">
+                        <label class="field-group" for="ip_risk">
+                            <span class="field-label">IP Reputation</span>
+                            <select id="ip_risk" name="ip_risk">
+                                <option value="0">Known IP</option>
+                                <option value="1">Unknown / risky IP</option>
+                            </select>
+                        </label>
+
+                        <label class="field-group" for="location_change">
+                            <span class="field-label">Location Change</span>
+                            <select id="location_change" name="location_change">
+                                <option value="0">No unusual change</option>
+                                <option value="1">Changed / unusual location</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="primary-button" type="submit" id="analyze-button">Analyze Activity</button>
+                        <p class="form-message" id="form-message" aria-live="polite">
+                            Submit the event to generate a full explanation.
+                        </p>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel results-panel">
+                <div class="results-header">
+                    <div>
+                        <p class="eyebrow">Latest Assessment</p>
+                        <h2 id="alert-title">Awaiting analysis</h2>
+                        <p class="summary-text" id="summary-text">
+                            Choose a preset or customize the event to generate a risk assessment.
+                        </p>
+                    </div>
+                    <div class="score-ring low" id="risk-score-ring" style="--score-angle: 0deg;">
+                        <div class="score-core">
+                            <span id="risk-score-value">--</span>
+                            <small>Risk Score</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="badge-row">
+                    <span class="badge neutral" id="risk-level-pill">No alert level yet</span>
+                    <span class="badge neutral" id="confidence-pill">Confidence --</span>
+                    <span class="badge neutral" id="probability-pill">Probability --</span>
+                </div>
+
+                <div class="insight-grid">
+                    <article class="subpanel">
+                        <h3>Why this alert happened</h3>
+                        <ul id="reasons-list" class="detail-list">
+                            <li>Run an analysis to see the top risk drivers and stabilizing signals.</li>
+                        </ul>
+                    </article>
+
+                    <article class="subpanel">
+                        <h3>Recommended next steps</h3>
+                        <ul id="recommendations-list" class="detail-list">
+                            <li>Recommendations will be generated from the event context.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <article class="subpanel">
+                    <div class="subpanel-header">
+                        <div>
+                            <h3>Feature impact breakdown</h3>
+                            <p>Each factor shows how it pushed the model toward or away from an alert.</p>
+                        </div>
+                        <span class="micro-copy">Powered by SHAP</span>
+                    </div>
+                    <div id="impact-list" class="impact-list">
+                        <p class="empty-state">Impact cards will appear here after the first analysis.</p>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <section class="bottom-grid">
+            <article class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Event Snapshot</p>
+                        <h2>Current input profile</h2>
+                    </div>
+                </div>
+                <div id="snapshot-grid" class="snapshot-grid"></div>
+            </article>
+
+            <article class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Recent Activity</p>
+                        <h2>Latest analyses</h2>
+                    </div>
+                </div>
+                <div id="history-list" class="history-list">
+                    <p class="empty-state">No analyses yet. Submit an event to start the log.</p>
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <script id="bootstrap-data" type="application/json">{{ bootstrap | tojson }}</script>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
